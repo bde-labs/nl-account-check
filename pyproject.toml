@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nl-account-check"
+version = "0.1.0"
+description = "Check one saved Dutch account number with the 11-proof and reject a Postbank number."
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["dutch", "account-number", "checksum", "modulus-11", "postbank", "elfproef"]
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+nl-account-check = "nl_account_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/nl-account-check"
+Repository = "https://github.com/bde-labs/nl-account-check"
+Issues = "https://github.com/bde-labs/nl-account-check/issues"
+
+[tool.setuptools]
+packages = ["nl_account_check"]
