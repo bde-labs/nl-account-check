@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests
+clean=$(python3 -B -m nl_account_check samples/clean.txt)
+[ "$clean" = "nl-account-check 0417164300" ]
+trad=$(python3 -B -m nl_account_check samples/traditional.txt)
+[ "$trad" = "nl-account-check 0417164300" ]
+status=0
+bad=$(python3 -B -m nl_account_check samples/failing.txt) || status=$?
+[ "$status" -eq 1 ]
+[ "$bad" = "error bad-check" ]
+status=0
+post=$(python3 -B -m nl_account_check samples/postbank.txt) || status=$?
+[ "$status" -eq 1 ]
+[ "$post" = "error bad-type" ]
+python3 -B -c '
+import os
+for dirpath, dirnames, filenames in os.walk(".", followlinks=False):
+    dirnames[:] = [
+        name for name in dirnames
+        if not (name == ".git" and not os.path.islink(os.path.join(dirpath, name)))
+    ]
+    if "__pycache__" in dirnames:
+        raise SystemExit("pycache")
+    for name in dirnames + filenames:
+        path = os.path.join(dirpath, name)
+        if os.path.islink(path):
+            raise SystemExit("symlink")
+        if os.path.isfile(path) and not os.path.islink(path):
+            data = open(path, "rb").read()
+            if b"\x00" in data:
+                raise SystemExit("nul")
+            data.decode("utf-8")
+'
